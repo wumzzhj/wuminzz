@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>捐赠 · 资源站</title>
+    <style>
+        /* ===== 全局重置 & 基础 ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-gradient: linear-gradient(145deg, #0b0e1a 0%, #1a0e2e 100%);
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.10);
+            --glass-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            --btn-gradient: linear-gradient(135deg, #7c3aed, #a855f7);
+            --btn-hover: linear-gradient(135deg, #8b5cf6, #c084fc);
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --accent-glow: 0 0 40px rgba(124, 58, 237, 0.25);
+            --radius: 20px;
+            --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html,
+        body {
+            height: 100%;
+            font-family: 'Segoe UI', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            overflow: hidden;
+        }
+
+        /* ===== 页面容器 ===== */
+        .page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            transform: scale(0.96);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1);
+        }
+
+        /* ===== 主页面 ===== */
+        #home {
+            /* ★★★ 用户可替换：主页面背景图 ★★★ */
+            background-image: url('我的背景.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            padding: 0;
+        }
+
+        #home::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(8, 8, 24, 0.55);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+        }
+
+        .home-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 28px;
+            padding: 32px;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        /* ===== 主页面按钮 ===== */
+        .btn-main {
+            width: 100%;
+            padding: 22px 32px;
+            border: none;
+            border-radius: 60px;
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #fff;
+            background: var(--btn-gradient);
+            box-shadow: 0 8px 32px rgba(124, 58, 237, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
+            text-align: center;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+                .btn-main::after {
+            content: '';
+            position: absolute;
+            inset: -50%;
+            background: radial-gradient(circle at 30% 50%, rgba(255, 255, 255, 0.15), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .btn-main:hover::after {
+            opacity: 1;
+        }
+
+        .btn-main:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 16px 48px rgba(124, 58, 237, 0.45);
+            background: var(--btn-hover);
+        }
+
+        .btn-main:active {
+            transform: scale(0.97);
+        }
+
+        .btn-main i {
+            font-size: 1.4rem;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        .btn-main .badge {
+            font-size: 0.7rem;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 2px 12px;
+            border-radius: 40px;
+            font-weight: 500;
+            letter-spacing: 0;
+            margin-left: 4px;
+        }
+
+        .btn-secondary-main {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .btn-secondary-main:hover {
+            background: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+            transform: translateY(-4px) scale(1.02);
+        }
+
+        .btn-secondary-main i {
+            color: #a78bfa;
+        }
+
+        /* ===== 通用卡片 ===== */
+              .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+            padding: 36px 32px 40px;
+            width: 100%;
+            max-width: 520px;
+            max-height: 92vh;
+            overflow-y: auto;
+            transition: all 0.4s;
+            position: relative;
+        }
+
+        .glass-card::-webkit-scrollbar {
+            width: 4px;
+        }
+        .glass-card::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .glass-card::-webkit-scrollbar-thumb {
+            background: rgba(124, 58, 237, 0.4);
+            border-radius: 10px;
+        }
+
+        /* ===== 返回按钮 ===== */
+        .btn-back {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: var(--text-secondary);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s, color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            z-index: 5;
+        }
+
+        .btn-back:hover {
+            background: rgba(124, 58, 237, 0.25);
+            color: #fff;
+            transform: scale(1.08);
+        }
+
+        /* ===== 捐赠页面 ===== */
+        .donate-title {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 4px;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            letter-spacing: 0.5px;
+        }
+
+        .donate-title i {
+            color: #a78bfa;
+            margin-right: 8px;
+        }
+
+        .donate-hint {
+            text-align: center;
+            font-size: 0.98rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            background: rgba(124, 58, 237, 0.10);
+            padding: 14px 18px;
+            border-radius: 14px;
+            border-left: 3px solid #7c3aed;
+            margin-bottom: 24px;
+            backdrop-filter: blur(4px);
+        }
+
+        .donate-hint i {
+            color: #a78bfa;
+            margin-right: 6px;
+        }
+
+        /* ★★★ 用户可替换：收款码图片 ★★★ */
+                .qr-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 16px 0 18px;
+        }
+
+        .qr-wrapper img {
+            width: 100%;
+            max-width: 260px;
+            height: auto;
+            border-radius: 16px;
+            background: #fff;
+            padding: 10px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.06);
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: block;
+        }
+
+        .qr-wrapper img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 60px rgba(124, 58, 237, 0.2);
+        }
+
+        .donate-amount {
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #fbbf24;
+            background: rgba(251, 191, 36, 0.10);
+            padding: 10px 16px;
+            border-radius: 40px;
+            display: inline-block;
+            margin: 0 auto 22px;
+            border: 1px solid rgba(251, 191, 36, 0.15);
+            letter-spacing: 0.5px;
+            backdrop-filter: blur(4px);
+        }
+
+        .donate-amount i {
+            margin-right: 8px;
+            color: #fbbf24;
+        }
+
+        .donate-amount-wrapper {
+            text-align: center;
+        }
+
+        /* ===== 使用教程按钮 ===== */
+        .btn-tutorial {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 60px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            box-shadow: 0 8px 28px rgba(245, 158, 11, 0.30);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
+            margin-top: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-tutorial:hover {
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 14px 40px rgba(245, 158, 11, 0.40);
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        }
+
+        .btn-tutorial:active {
+            transform: scale(0.97);
+        }
+
+        .btn-tutorial i {
+            font-size: 1.2rem;
+        }
+
+        /* ===== 教程页面 ===== */
+        .tutorial-content {
+            padding: 8px 4px 4px;
+            line-height: 1.9;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .tutorial-content p {
+            margin-bottom: 14px;
+        }
+
+        .tutorial-content strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .tutorial-content .highlight-text {
+            color: #a78bfa;
+            font-weight: 500;
+        }
+
+        .tutorial-content .warn-text {
+            color: #fbbf24;
+            font-weight: 500;
+        }
+
+        .tutorial-title {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-top: 4px;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .tutorial-title i {
+            color: #f59e0b;
+            margin-right: 8px;
+        }
+
+        /* ===== 滚动条美化 ===== */
+        .glass-card::-webkit-scrollbar {
+            width: 4px;
+        }
+        .glass-card::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .glass-card::-webkit-scrollbar-thumb {
+            background: rgba(124, 58, 237, 0.4);
+            border-radius: 10px;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 640px) {
+            .glass-card {
+                padding: 28px 18px 32px;
+                max-width: 100%;
+                max-height: 94vh;
+                border-radius: 16px;
+            }
+
+            .btn-main {
+                font-size: 1.1rem;
+                padding: 18px 24px;
+                border-radius: 50px;
+            }
+
+            .home-content {
+                gap: 18px;
+                padding: 20px;
+                max-width: 100%;
+            }
+
+            .donate-hint {
+                font-size: 0.9rem;
+                padding: 12px 14px;
+            }
+
+            .qr-wrapper img {
+                max-width: 200px;
+                padding: 8px;
+            }
+
+            .donate-amount {
+                font-size: 0.95rem;
+                padding: 8px 14px;
+            }
+
+            .btn-tutorial {
+                font-size: 0.95rem;
+                padding: 14px 20px;
+            }
+
+            .tutorial-content {
+                font-size: 0.9rem;
+                line-height: 1.8;
+            }
+
+            .btn-back {
+                width: 38px;
+                height: 38px;
+                font-size: 1rem;
+                top: 12px;
+                left: 12px;
+            }
+
+            .donate-title,
+            .tutorial-title {
+                font-size: 1.05rem;
+            }
+
+            #home {
+                background-attachment: fixed;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .glass-card {
+                padding: 20px 14px 24px;
+            }
+            .btn-main {
+                font-size: 0.95rem;
+                padding: 14px 18px;
+            }
+            .qr-wrapper img {
+                max-width: 160px;
+            }
+            .donate-hint {
+                font-size: 0.82rem;
+            }
+            .tutorial-content {
+                font-size: 0.82rem;
+            }
+        }
+
+        /* ===== 小工具 ===== */
+        .text-center {
+            text-align: center;
+        }
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .mt-12 {
+            margin-top: 12px;
+        }
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .gap-8 {
+            gap: 8px;
+        }
+
+        /* ===== 页面进入动画 ===== */
+        .page.active .glass-card {
+            animation: cardIn 0.5s ease forwards;
+        }
+
+        @keyframes cardIn {
+            0% {
+                opacity: 0;
+                transform: translateY(24px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* ===== 光晕装饰 ===== */
+        .glow-orbe {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glow-orbe.a {
+            top: -100px;
+            right: -100px;
+            background: #7c3aed;
+        }
+        .glow-orbe.b {
+            bottom: -100px;
+            left: -100px;
+            background: #a855f7;
+        }
+
+        @media (max-width: 640px) {
+            .glow-orbe {
+                width: 200px;
+                height: 200px;
+                filter: blur(80px);
+            }
+            .glow-orbe.a {
+                top: -50px;
+                right: -50px;
+            }
+            .glow-orbe.b {
+                bottom: -50px;
+                left: -50px;
+            }
+        }
+
+        /* ===== 首页底部小字 ===== */
+        .home-footer {
+            position: absolute;
+            bottom: 28px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            z-index: 2;
+            pointer-events: none;
+            padding: 0 20px;
+        }
+
+        .home-footer span {
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== 光晕装饰 ===== -->
+    <div class="glow-orbe a"></div>
+    <div class="glow-orbe b"></div>
+
+    <!-- ============================================================ -->
+    <!-- ===== 主页面 ===== -->
+    <!-- ============================================================ -->
+    <div class="page active" id="home">
+        <div class="home-content">
+            <!-- 按钮 1：捐赠地址 -->
+            <button class="btn-main" onclick="showPage('donate')">
+                <i class="fas fa-qrcode"></i> 捐赠地址
+                <span class="badge">❤️</span>
+            </button>
+
+            <!-- 按钮 2：捐赠后QQ群 -->
+            <button class="btn-main btn-secondary-main" onclick="openQQGroup()">
+                <i class="fab fa-qq"></i> 捐赠后QQ群
+                <span class="badge">→</span>
+            </button>
+        </div>
+        <div class="home-footer">
+            <span>✦ 感谢支持 ✦</span>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== 捐赠页面 ===== -->
+    <!-- ============================================================ -->
+    <div class="page" id="donate">
+        <div class="glass-card">
+            <!-- 返回按钮 -->
+            <button class="btn-back" onclick="showPage('home')" aria-label="返回">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+
+            <div class="donate-title">
+                <i class="fas fa-heart" style="color:#f472b6;"></i> 捐赠支持
+            </div>
+
+            <!-- 提示文字（收款码上方） -->
+            <div class="donate-hint">
+                <i class="fas fa-info-circle"></i>
+                付款后请进群拿文件，有不懂的再问管理，基本都已经写在群标题了。
+            </div>
+
+            <!-- ★★★ 用户可替换：收款码图片 ★★★ -->
+            <div class="qr-wrapper">
+                <img
+                src="收款码.jpg"
+                alt="收款码"
+                id="qrCodeImg"
+                />
+            </div>
+
+            <!-- 捐赠金额文字（收款码下方） -->
+            <div class="donate-amount-wrapper">
+                <span class="donate-amount">
+                    <i class="fas fa-coins"></i> 捐赠6元谢谢不要输错
+                </span>
+            </div>
+
+            <!-- 使用教程按钮 -->
+            <button class="btn-tutorial" onclick="showPage('tutorial')">
+                <i class="fas fa-book-open"></i> 使用教程
+            </button>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== 使用教程页面 ===== -->
+    <!-- ============================================================ -->
+    <div class="page" id="tutorial">
+        <div class="glass-card">
+            <!-- 返回按钮 -->
+            <button class="btn-back" onclick="showPage('donate')" aria-label="返回">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+
+            <div class="tutorial-title">
+                <i class="fas fa-graduation-cap"></i> 使用教程
+            </div>
+
+            <div class="tutorial-content">
+                <p>
+                    进群后请多看看群里面的公告等，如果管理员飞机票请联系 <strong>QQ3949573953</strong> 协商解决。
+                </p>
+                <p>
+                    <span class="highlight-text">小琳线程</span> 只适配 <strong>6+2</strong> 和 <strong>8e5的6+2</strong> 还有 <strong>8gen3的和平</strong>，仅此而已，如果没有你需要的请不要捐赠，以防进群后没有你需要的。前方施工🚜：3+4+1-4+4还在测试中......
+                </p>
+                <p>
+                    如果需要 <strong>4+3+1</strong>，请下载 <span class="highlight-text">长安线程</span>，也就是 <strong>Ast线程</strong>。
+                </p>
+                <p>
+                并且有管理员二改的 <span class="highlight-text">yc调度</span>，目前适配 <strong>天玑9500-9500+</strong>，<strong>8e-8e5</strong>，<strong>天玑9400+</strong> 和 <strong>8100</strong>，如果效果不好请使用 <strong>ep</strong>。
+                </p>
+                <p class="warn-text">
+                    <i class="fas fa-exclamation-triangle" style="margin-right:6px;"></i>
+                    注：使用线程都必须关闭核心分配，不能用管调等问题。
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Font Awesome 图标库 ===== -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+    <script>
+        // ================================================================
+        //  页面切换
+        // ================================================================
+        function showPage(pageId) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            // 显示目标页面
+            const target = document.getElementById(pageId);
+            if (target) {
+                target.classList.add('active');
+                // 滚动到顶部（移动端）
+                target.scrollTop = 0;
+            }
+            // 关闭可能打开的菜单（如果有）
+        }
+
+        // ================================================================
+        //  QQ群跳转
+        // ================================================================
+        function openQQGroup() {
+            const qqUrl =
+                'https://qun.qq.com/universal-share/share?ac=1&authKey=nZSMVDp5TOc6Rrb2F4%2FtsySv%2FdL2y7GNY4WywDQKb5O3J7vYdZ3RJnGIHLx7M70D&busi_data=eyJncm91cENvZGUiOiI2MDMxODIzMjQiLCJ0b2tlbiI6Ild6RHBYQ1AzTFR2cUVQaXJmMDltR3RSeGV4Yk9wallaUzFESFRydHdFYnN5VlZFaEZNWjRkU3JLaC9FMUVHQTIiLCJ1aW4iOiIzOTQ5NTczOTUzIn0%3D&data=Q62asPSip1YsRNjOkRDSSlqS6rD5_LFHRcDEaJG4yz4NRjnnAXihc21TrkYFJB3ZUV8FcRYHNa-nIg2p2bzSQQ&svctype=4&tempid=h5_group_info';
+            window.open(qqUrl, '_blank');
+        }
+        // ================================================================
+        //  键盘支持：ESC 返回
+        // ================================================================
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const activePage = document.querySelector('.page.active');
+                if (activePage) {
+                    if (activePage.id === 'donate') {
+                        showPage('home');
+                    } else if (activePage.id === 'tutorial') {
+                        showPage('donate');
+                    }
+                }
+            }
+        });
+
+        // ================================================================
+        //  触摸滑动返回（简单增强）
+        // ================================================================
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        document.addEventListener('touchstart', function(e) {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        });
+
+        document.addEventListener('touchend', function(e) {
+            const deltaX = e.changedTouches[0].screenX - touchStartX;
+            const deltaY = e.changedTouches[0].screenY - touchStartY;
+            // 右滑超过 80px，且垂直滑动较小
+            if (deltaX > 80 && Math.abs(deltaY) < 60) {
+                const activePage = document.querySelector('.page.active');
+                if (activePage) {
+                    if (activePage.id === 'donate') {
+                        showPage('home');
+                    } else if (activePage.id === 'tutorial') {
+                        showPage('donate');
+                    }
+                }
+            }
+        });
+
+        // ================================================================
+        //  控制台提示（方便用户替换图片）
+        // ================================================================
+        console.log('%c📷 图片替换指引', 'font-size:16px; font-weight:bold;');
+        console.log('1. 主页面背景图：在 CSS 中搜索 "用户可替换：主页面背景图" 替换 background-image 的 URL');
+        console.log('2. 收款码图片：在 HTML 中搜索 "用户可替换：收款码图片" 替换 img 的 src 属性');
+        console.log('3. 所有图片位置已用 ★★★ 注释标注，方便查找。');
+        console.log('✨ 感谢使用！');
+    </script>
+
+</body>
+</html>
